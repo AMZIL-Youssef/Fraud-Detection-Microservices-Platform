@@ -65,6 +65,19 @@
                     <label class="block text-sm font-medium text-slate-400 mb-2">Transaction Amount ($)</label>
                     <input id="test-amount" type="number" value="5000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none">
                 </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-2">Hour (0-23)</label>
+                    <input id="test-hour" type="number" value="12" min="0" max="23" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    <p class="text-xs text-slate-500 mt-1">Hour of the transaction (0-5 is suspicious).</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-2">Fraud Detected</label>
+                    <select id="test-fraud" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                        <option value="false">No</option>
+                        <option value="true">Yes</option>
+                    </select>
+                    <p class="text-xs text-slate-500 mt-1">Whether AI model flagged as fraud.</p>
+                </div>
             </div>
 
             <button onclick="testService()" class="mt-6 px-6 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-medium transition-colors flex items-center gap-2">
@@ -131,14 +144,21 @@
     }
 
     async function testService() {
-        const score = document.getElementById('test-score').value;
-        const amt = document.getElementById('test-amount').value;
+        const score = parseFloat(document.getElementById('test-score').value);
+        const amt = parseFloat(document.getElementById('test-amount').value);
+        const hour = parseInt(document.getElementById('test-hour').value);
+        const fraudDetected = document.getElementById('test-fraud').value === 'true';
         const output = document.getElementById('output');
         
         output.innerHTML = '<span class="animate-pulse text-purple-400">Contacting service...</span>';
 
         try {
-            const res = await axios.post('/api/test/decision', { fraud_score: score, amount: amt });
+            const res = await axios.post('/api/test/decision', {
+                risk_score: score,
+                amount: amt,
+                hour: hour,
+                fraud_detected: fraudDetected
+            });
             output.innerHTML = JSON.stringify(res.data, null, 2);
         } catch (e) {
             output.innerHTML = `<span class="text-red-400">Error: ${e.response?.data?.error || e.message}</span>`;

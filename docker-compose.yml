@@ -3,7 +3,10 @@ version: '3.8'
 services:
   # 1. API Gateway (Laravel)
   gateway-service:
-    build: ./gateway-service
+    build:
+      context: ./gateway-service
+      dockerfile: Dockerfile
+    platform: linux/amd64
     container_name: gateway-service
     ports:
       - "8000:8000"
@@ -21,7 +24,7 @@ services:
     environment:
       - APP_ENV=local
       - APP_DEBUG=true
-      - APP_KEY=base64:xgjQykKj3+d/y4j4+vj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pg=
+      - APP_KEY=base64:ioJggNJH/JhVnyKYVtOE/iY8+zMQcyL0AM+VpuztniY=
       - FRAUD_SERVICE_URL=http://fraud-service:5000
       - DECISION_SERVICE_URL=http://decision-service:6000
       - LOGGING_SERVICE_URL=http://logging-service:7000

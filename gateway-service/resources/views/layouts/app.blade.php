@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cloud Native Chaos Dashboard</title>
+    <title>Cloud Native Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
@@ -61,12 +61,6 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         @yield('content')
     </main>
-
-    <footer class="border-t border-slate-800 bg-slate-900 mt-12 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-slate-500 text-sm">
-            <p>&copy; {{ date('Y') }} Cloud Native Chaos Dashboard. All rights reserved.</p>
-        </div>
-    </footer>
 
     @stack('scripts')
 </body>

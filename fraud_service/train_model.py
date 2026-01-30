@@ -1,15 +1,22 @@
 import pandas as pd
+import numpy as np
 from sklearn.ensemble import IsolationForest
 import joblib
 
 # Create Synthetic Data (Training the Brain)
-# Normal behavior - Amounts between $10-$500, Hours between 8am-10pm
-normal_data = [[50, 14], [100, 10], [20, 18], [500, 12]] * 200
+np.random.seed(42)
 
-# Fraud behavior - Huge amounts or weird hours (3 AM)
-fraud_data = [[50000, 3], [100000, 2], [20, 13], [80000, 4]] * 10
+# Normal behavior - Amounts between $5-$2000, Hours between 6am-11pm
+normal_amounts = np.random.uniform(5, 2000, 1000)
+normal_hours = np.random.randint(6, 24, 1000)
+normal_data = list(zip(normal_amounts, normal_hours))
 
-data = normal_data + fraud_data
+# Fraud behavior - Very high amounts OR transactions at suspicious hours (1-5 AM)
+fraud_amounts = np.random.uniform(20000, 100000, 50)
+fraud_hours = np.random.randint(1, 5, 50)
+fraud_data = list(zip(fraud_amounts, fraud_hours))
+
+data = list(normal_data) + list(fraud_data)
 df = pd.DataFrame(data, columns=['amount', 'hour'])
 
 # Train the Model (Isolation Forest is great for anomaly detection)
