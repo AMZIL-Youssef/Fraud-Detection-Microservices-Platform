@@ -54,7 +54,7 @@ Sentinel demonstrates a cloud-native architecture with 5 independent services co
 
 ```bash
 git clone https://github.com/AMZIL-Youssef/Fraud-Detection-Microservices-Platform.git
-cd sentinel-fraud-detection
+cd Fraud-Detection-Microservices-Platform
 docker-compose up --build
 ```
 
