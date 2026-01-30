@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  # 1. API Gateway (Laravel)
+  gateway-service:
+    build: ./gateway-service
+    container_name: gateway-service
+    ports:
+      - "8000:8000"
+    depends_on:
+      fraud-service:
+        condition: service_healthy
+      decision-service:
+        condition: service_healthy
+      logging-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    networks:
+      - sentinel-network
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - APP_KEY=base64:xgjQykKj3+d/y4j4+vj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pg=
+      - FRAUD_SERVICE_URL=http://fraud-service:5000
+      - DECISION_SERVICE_URL=http://decision-service:6000
+      - LOGGING_SERVICE_URL=http://logging-service:7000
+      - NOTIFICATION_SERVICE_URL=http://notification-service:9000
+
+  # 2. Fraud Detection Service (Python AI)
+  fraud-service:
+    build: ./fraud_service
+    container_name: fraud-service
+    # Minimize exposure: Internal Only
+    expose:
+      - "5000"
+    networks:
+      - sentinel-network
+    healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+        interval: 30s
+        timeout: 10s
+        retries: 3
+
+  # 3. Decision Engine Service (Python Rule-based)
+  decision-service:
+    build: ./decision_service
+    container_name: decision-service
+    expose:
+      - "6000"
+    networks:
+      - sentinel-network
+    healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:6000/health"]
+        interval: 30s
+        timeout: 10s
+        retries: 3
+
+  # 4. Transaction Logging Service (Python + SQLite)
+  logging-service:
+    build: ./logging_service
+    container_name: logging-service
+    expose:
+      - "7000"
+    networks:
+      - sentinel-network
+    volumes:
+      - logging_data:/app/data
+    healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:7000/health"]
+        interval: 30s
+        timeout: 10s
+        retries: 3
+
+  # 5. Notification Service (Python)
+  notification-service:
+    build: ./notification_service
+    container_name: notification-service
+    expose:
+      - "9000"
+    networks:
+      - sentinel-network
+    healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:9000/health"]
+        interval: 30s
+        timeout: 10s
+        retries: 3
+
+networks:
+  sentinel-network:
+    driver: bridge
+
+volumes:
+  logging_data:
